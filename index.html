@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Untuk Mita 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --accent: #C4846B;
+      --accent-glow: rgba(196, 132, 107, 0.4);
+      --overlay: rgba(61, 44, 44, 0.55);
+      --text-main: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.75);
+      --dot-active: #C4846B;
+      --dot-inactive: rgba(255, 255, 255, 0.4);
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+      background: #1a1a1a;
+      color: var(--text-main);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* ===== SLIDE CONTAINER ===== */
+    .slideshow {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 2;
+    }
+
+    /* Transition classes for animation */
+    .slide.slide-exit {
+      animation: slideExit 0.7s ease forwards;
+      z-index: 2;
+    }
+
+    .slide.slide-enter {
+      animation: slideEnter 0.8s ease forwards;
+      z-index: 3;
+    }
+
+    @keyframes slideExit {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.05); filter: blur(4px); }
+    }
+
+    @keyframes slideEnter {
+      0% { opacity: 0; transform: scale(0.95); filter: blur(4px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); visibility: visible; }
+    }
+
+    .slide__bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: -2;
+      transition: transform 6s ease-out;
+    }
+
+    .slide.active .slide__bg {
+      transform: scale(1.05);
+    }
+
+    .slide__overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    .slide__content {
+      max-width: 500px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease 0.4s, transform 0.7s ease 0.4s;
+    }
+
+    .slide.active .slide__content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .slide__name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 15vw, 100px);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .slide__tagline {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    .slide__quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 4.5vw, 2rem);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .slide__quote .highlight {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .slide__title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 0.8rem;
+    }
+
+    .slide__desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    /* ===== THINGS LIST ===== */
+    .things__list {
+      text-align: left;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .thing-item {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .slide.active .thing-item:nth-child(1) { opacity: 1; transform: translateX(0); transition-delay: 0.5s; }
+    .slide.active .thing-item:nth-child(2) { opacity: 1; transform: translateX(0); transition-delay: 0.9s; }
+    .slide.active .thing-item:nth-child(3) { opacity: 1; transform: translateX(0); transition-delay: 1.3s; }
+
+    /* ===== WORDS SLIDE (now as flowing text) ===== */
+    .words__text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+      font-weight: 300;
+      line-height: 2;
+      color: var(--text-secondary);
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .words__text .word-highlight {
+      color: var(--text-main);
+      font-weight: 400;
+      opacity: 0;
+      display: inline;
+      transition: opacity 0.5s ease, color 0.5s ease;
+    }
+
+    .slide.active .words__text .word-highlight {
+      opacity: 1;
+    }
+
+    .slide.active .words__text .word-highlight:nth-of-type(1) { transition-delay: 0.4s; }
+    .slide.active .words__text .word-highlight:nth-of-type(2) { transition-delay: 0.6s; }
+    .slide.active .words__text .word-highlight:nth-of-type(3) { transition-delay: 0.8s; }
+    .slide.active .words__text .word-highlight:nth-of-type(4) { transition-delay: 1.0s; }
+    .slide.active .words__text .word-highlight:nth-of-type(5) { transition-delay: 1.2s; }
+    .slide.active .words__text .word-highlight:nth-of-type(6) { transition-delay: 1.4s; }
+
+    /* ===== LETTER SLIDE ===== */
+    .letter__text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 2;
+      font-weight: 300;
+      text-align: left;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .letter__text p {
+      margin-bottom: 1rem;
+    }
+
+    .letter__sign {
+      margin-top: 1.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-style: normal;
+      text-align: left;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ===== APOLOGY SLIDE ===== */
+    .apology__emoji {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .apology__text {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .apology__text p {
+      margin-bottom: 0.8rem;
+    }
+
+    /* ===== PHOTO SLIDE (GRAND FINALE) ===== */
+    .photo-slide .slide__bg {
+      background-image: url('image.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .photo-slide .slide__overlay {
+      background: linear-gradient(to top, rgba(61, 44, 44, 0.75) 0%, rgba(61, 44, 44, 0.15) 40%, rgba(61, 44, 44, 0.3) 100%);
+    }
+
+    .photo-slide .slide__content {
+      position: absolute;
+      bottom: 4rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      transition: opacity 1s ease 0.6s, transform 1s ease 0.6s;
+    }
+
+    .photo-slide.active .slide__content {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .photo__closing {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .photo__name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 400;
+      color: var(--accent);
+      text-shadow: 0 0 30px var(--accent-glow);
+      animation: nameGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes nameGlow {
+      0% { text-shadow: 0 0 20px var(--accent-glow); }
+      100% { text-shadow: 0 0 40px var(--accent-glow), 0 0 60px rgba(196, 132, 107, 0.2); }
+    }
+
+    .photo__heart {
+      margin-top: 1rem;
+      font-size: 1.5rem;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.15); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.1); }
+    }
+
+    /* ===== FLOATING HEARTS (last slide) ===== */
+    .hearts-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .hearts-container.active {
+      opacity: 1;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -30px;
+      font-size: 1rem;
+      opacity: 0;
+      animation: floatUp 4s ease-in-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+      15% { opacity: 0.8; }
+      50% { transform: translateY(-40vh) rotate(15deg) scale(1); opacity: 0.6; }
+      100% { transform: translateY(-90vh) rotate(-10deg) scale(0.8); opacity: 0; }
+    }
+
+    /* ===== SPARKLE EFFECT (last slide) ===== */
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkle 2s ease-in-out forwards;
+    }
+
+    @keyframes sparkle {
+      0% { transform: scale(0); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.8; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    /* ===== PROGRESS DOTS ===== */
+    .progress {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 100;
+    }
+
+    .progress__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dot-inactive);
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .progress__dot.active {
+      background: var(--dot-active);
+      transform: scale(1.3);
+    }
+
+    /* ===== HINT ===== */
+    .hint {
+      position: fixed;
+      bottom: 3.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      z-index: 100;
+      animation: pulse 2s ease-in-out infinite;
+      transition: opacity 0.5s ease;
+    }
+
+    .hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* ===== VIGNETTE on last slide ===== */
+    .photo-slide .vignette {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 100px rgba(0,0,0,0.4);
+      z-index: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUDIO -->
+  <audio id="bgMusic" src="audio.mp3" preload="auto" loop></audio>
+
+  <div class="slideshow">
+
+    <!-- SLIDE 1: Opening -->
+    <div class="slide active" data-bg="https://images.unsplash.com/photo-1490750967868-88aa4f1e0096?w=1080&q=80">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="slide__content">
+        <h1 class="slide__name">Mita</h1>
+        <p class="slide__tagline">ada yang ingin aku sampaikan...<br><span style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.5rem; display: inline-block;">dibaca pelan-pelan ya ♡</span></p>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Ucapan Pembuka -->
+    <div class="slide" data-bg="https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=1080&q=80">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="slide__content">
+        <p class="slide__quote">
+          Di antara banyak orang yang pernah aku temui,<br>
+          kamu adalah <span class="highlight">ketenangan</span> yang tidak aku cari<br>
+          tapi <span class="highlight">sangat aku syukuri</span>.
+        </p>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Hal Kecil Tentang Mita -->
+    <div class="slide" data-bg="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1080&q=80">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="slide__content">
+        <h2 class="slide__title" style="margin-bottom: 1.5rem;">Hal kecil tentangmu</h2>
+        <div class="things__list">
+          <p class="thing-item">🌿 Kamu selalu benar-benar hadir saat orang lain bicara</p>
+          <p class="thing-item">☀️ Tawa kecilmu bikin hari terasa lebih ringan</p>
+          <p class="thing-item">🌙 Kamu nggak pernah berusaha jadi orang lain — dan itu yang bikin nyaman</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Kamu itu... (flowing text) -->
+    <div class="slide" data-bg="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=1080&q=80">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="slide__content">
+        <h2 class="slide__title" style="margin-bottom: 1.5rem;">Kamu itu...</h2>
+        <p class="words__text">
+          <span class="word-highlight">tenang</span>, 
+          <span class="word-highlight">hangat</span>, dan 
+          <span class="word-highlight">tulus</span>. 
+          Kamu itu <span class="word-highlight">nyaman tanpa berusaha</span>, 
+          <span class="word-highlight">lucu tanpa dibuat-buat</span>, dan 
+          <span class="word-highlight">perhatian diam-diam</span> yang bikin orang betah di dekatmu.
+        </p>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Surat Kecil -->
+    <div class="slide" data-bg="https://images.unsplash.com/photo-1516541196182-6bdb0516ed27?w=1080&q=80">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="slide__content">
+        <div class="letter__text">
+          <p>Mita,</p>
+          <p>Aku nggak tahu harus mulai dari mana. Tapi aku rasa kamu perlu tahu — kehadiranmu itu berarti lebih dari yang kamu kira.</p>
+          <p>Aku bukan orang yang gampang nyaman sama orang baru. Tapi sama kamu, semuanya terasa natural.</p>
+          <p>Aku cuma ingin kamu tahu bahwa ada seseorang yang diam-diam bersyukur pernah kenal kamu.</p>
+        </div>
+        <div class="letter__sign">— dari seseorang yang kagum sama kamu 🌷</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Ucapan Maaf -->
+    <div class="slide" data-bg="https://images.unsplash.com/photo-1462275646964-a0e3c11f18a6?w=1080&q=80">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="slide__content">
+        <div class="apology__emoji">🌸</div>
+        <div class="apology__text">
+          <p>Maaf kalau ini tiba-tiba.</p>
+          <p>Aku nggak bermaksud bikin kamu nggak nyaman. Ini bukan tentang meminta jawaban.</p>
+          <p>Aku cuma ingin jujur — karena kamu layak tahu bahwa kamu dihargai.</p>
+          <p>Apapun yang terjadi setelah ini, aku harap kita tetap baik-baik aja. 🌿</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: Foto Kita (Grand Finale) -->
+    <div class="slide photo-slide" data-bg="image.png">
+      <div class="slide__bg"></div>
+      <div class="slide__overlay"></div>
+      <div class="vignette"></div>
+      <div class="slide__content">
+        <p class="photo__closing">semua ini, untukmu</p>
+        <p class="photo__name">Mita</p>
+        <p class="photo__heart">♡</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FLOATING HEARTS (activated on last slide) -->
+  <div class="hearts-container" id="heartsContainer"></div>
+
+  <!-- PROGRESS DOTS -->
+  <div class="progress">
+    <div class="progress__dot active"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+  </div>
+
+  <!-- HINT -->
+  <div class="hint">tap di mana saja ✦</div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.progress__dot');
+    const hint = document.querySelector('.hint');
+    const heartsContainer = document.getElementById('heartsContainer');
+    const bgMusic = document.getElementById('bgMusic');
+    let current = 0;
+    const total = slides.length;
+    let isTransitioning = false;
+    let musicStarted = false;
+
+    // Set background images
+    slides.forEach(slide => {
+      const bgUrl = slide.getAttribute('data-bg');
+      if (bgUrl) {
+        slide.querySelector('.slide__bg').style.backgroundImage = `url('${bgUrl}')`;
+      }
+    });
+
+    // Preload next image
+    function preloadNext() {
+      const next = current + 1;
+      if (next < total) {
+        const url = slides[next].getAttribute('data-bg');
+        if (url) {
+          const img = new Image();
+          img.src = url;
+        }
+      }
+    }
+
+    // Start music immediately on page load
+    function startMusic() {
+      if (!musicStarted) {
+        bgMusic.volume = 0.5;
+        bgMusic.play().catch(() => {
+          // Browser blocked autoplay — retry on first interaction
+          document.addEventListener('click', () => {
+            bgMusic.play().catch(() => {});
+          }, { once: true });
+          document.addEventListener('touchend', () => {
+            bgMusic.play().catch(() => {});
+          }, { once: true });
+        });
+        musicStarted = true;
+      }
+    }
+
+    // Try to play immediately
+    startMusic();
+
+    // Create floating hearts for last slide
+    function startHearts() {
+      heartsContainer.classList.add('active');
+      const hearts = ['♡', '❤', '🤍', '💕', '✦', '🌸'];
+
+      function spawnHeart() {
+        const heart = document.createElement('span');
+        heart.classList.add('floating-heart');
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (Math.random() * 1 + 0.7) + 'rem';
+        heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        heart.style.animationDelay = (Math.random() * 0.5) + 's';
+        heartsContainer.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 7000);
+      }
+
+      // Initial burst
+      for (let i = 0; i < 8; i++) {
+        setTimeout(spawnHeart, i * 200);
+      }
+
+      // Continuous hearts
+      setInterval(spawnHeart, 600);
+    }
+
+    // Create sparkles for last slide
+    function createSparkles() {
+      setInterval(() => {
+        const sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle');
+        sparkle.style.left = Math.random() * 100 + 'vw';
+        sparkle.style.top = Math.random() * 100 + 'vh';
+        sparkle.style.width = (Math.random() * 4 + 2) + 'px';
+        sparkle.style.height = sparkle.style.width;
+        sparkle.style.animationDuration = (Math.random() * 2 + 1) + 's';
+        document.body.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 3000);
+      }, 300);
+    }
+
+    // Go to next slide with animation
+    function nextSlide() {
+      if (isTransitioning) return;
+      if (current >= total - 1) return;
+
+      isTransitioning = true;
+
+      // Ensure music is playing
+      if (!musicStarted) startMusic();
+
+      // Hide hint after first click
+      if (current === 0) {
+        hint.classList.add('hidden');
+      }
+
+      const currentSlide = slides[current];
+      const nextIndex = current + 1;
+      const nextSlideEl = slides[nextIndex];
+
+      // Animate out current slide
+      currentSlide.classList.remove('active');
+      currentSlide.classList.add('slide-exit');
+
+      // Animate in next slide
+      nextSlideEl.classList.add('slide-enter');
+      nextSlideEl.style.visibility = 'visible';
+      nextSlideEl.style.opacity = '1';
+
+      // Update current
+      current = nextIndex;
+
+      // Update dots
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === current);
+      });
+
+      // Cleanup after animation
+      setTimeout(() => {
+        currentSlide.classList.remove('slide-exit');
+        currentSlide.style.opacity = '0';
+        currentSlide.style.visibility = 'hidden';
+
+        nextSlideEl.classList.remove('slide-enter');
+        nextSlideEl.classList.add('active');
+
+        isTransitioning = false;
+
+        // If last slide, trigger grand finale effects
+        if (current === total - 1) {
+          startHearts();
+          createSparkles();
+        }
+      }, 800);
+
+      // Preload
+      preloadNext();
+    }
+
+    // Click/tap anywhere to advance
+    document.addEventListener('click', nextSlide);
+    document.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      nextSlide();
+    });
+
+    // Preload first next image on load
+    preloadNext();
+  </script>
+</body>
+</html>
